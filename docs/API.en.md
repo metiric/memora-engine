@@ -18,6 +18,7 @@
 | `activeMemoryRules(history, dismissedRules)` | Up to ten active rules. A new narrative point of view replaces the previous rule in that category. Other rules are keyed by normalized text. |
 | `memorySource(message)` / `normalizeMemoryText(text)` | Message version fingerprint / lowercase text with normalized whitespace. |
 | `eligibleAutoFacts(history, autoFacts, dismissedFacts)` | Facts whose recorded sources still exist and whose contents have not been dismissed. |
+| `capAutoFacts(history, autoFacts, dismissedFacts)` | Returns a new array of at most 30 facts. On overflow it prioritizes active-branch facts, then tier and confidence. |
 | `recentFactMessages(history)` | Up to four recent suitable messages; returns an empty list if the latest reply is incomplete. |
 | `cleanSceneUpdate(raw)` / `validSceneJournal(history, journal)` | Sanitized scene delta / valid entries in source-turn order. |
 | `sceneSnapshot(history, journal)` / `sceneContext(history, journal)` | `{ place, present, threads }` / scene text for a model request. The snapshot returns up to five unfinished threads. |

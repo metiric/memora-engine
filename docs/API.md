@@ -30,6 +30,7 @@ const sceneEntry = {
 | `activeMemoryRules(history, dismissedRules)` | До 10 действующих правил. Новое правило о лице повествования замещает старое; для прочих правил ключом служит нормализованный текст. |
 | `memorySource(message)` / `normalizeMemoryText(text)` | Отпечаток версии реплики / регистронезависимый ключ с нормализованными пробелами. |
 | `eligibleAutoFacts(history, autoFacts, dismissedFacts)` | Факты, не удалённые игроком и прошедшие проверку источников. Дополнительная фильтрация по уверенности происходит в `buildPersonalContext`. |
+| `capAutoFacts(history, autoFacts, dismissedFacts)` | Возвращает новый массив из максимум 30 фактов. При переполнении сначала сохраняет факты активной ветки, затем учитывает уровень и уверенность. |
 | `recentFactMessages(history)` | До четырёх последних пригодных сообщений. При незавершённой последней реплике — пустой список. |
 | `cleanSceneUpdate(raw)` / `validSceneJournal(history, journal)` | Нормализованное изменение / записи с действующими источниками в порядке ходов. |
 | `sceneSnapshot(history, journal)` / `sceneContext(history, journal)` | `{place, present, threads}` / текст сцены для запроса. Снимок возвращает до пяти последних незакрытых событий. |

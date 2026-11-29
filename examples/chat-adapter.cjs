@@ -24,7 +24,8 @@ async function analyzeCompletedTurn(analyze) {
   });
   const raw = await analyze(prompt);
   if (branch.revision !== revision) return false;
-  branch.autoFacts.push(...engine.parseFactExtractionResponse(raw).map(fact => ({ ...fact, sources })));
+  const extracted = engine.parseFactExtractionResponse(raw).map(fact => ({ ...fact, sources }));
+  branch.autoFacts = engine.capAutoFacts(branch.history, [...branch.autoFacts, ...extracted], branch.memoryDismissals.facts);
   const update = engine.parseSceneUpdate(raw);
   if (Object.keys(update).length) branch.sceneJournal.push({ sources, update });
   return true;

@@ -15,6 +15,7 @@
     module.exports.parseMemoryDirection = engine.parseMemoryDirection;
     module.exports.activeMemoryRules = engine.activeMemoryRules;
     module.exports.eligibleAutoFacts = engine.eligibleAutoFacts;
+    module.exports.capAutoFacts = engine.capAutoFacts;
     module.exports.cleanSceneUpdate = engine.cleanSceneUpdate;
     module.exports.validSceneJournal = engine.validSceneJournal;
     module.exports.sceneSnapshot = engine.sceneSnapshot;
@@ -179,6 +180,19 @@
       (!Array.isArray(fact.sources) || (fact.sources.length > 0 && fact.sources.every(source => sources.has(source)))));
   }
 
+  function capAutoFacts(history, autoFacts, dismissedFacts = []) {
+    const limit = 30;
+    if (autoFacts.length <= limit) return autoFacts.slice();
+    const active = new Set(eligibleAutoFacts(history, autoFacts, dismissedFacts));
+    const rank = { reflex: 0, heuristic: 1, canon: 2 };
+    return autoFacts.slice().sort((a, b) => {
+      const activity = Number(active.has(b)) - Number(active.has(a));
+      if (activity) return activity;
+      const tier = (rank[b.tier] || 0) - (rank[a.tier] || 0);
+      return tier || (b.confidence || 0) - (a.confidence || 0);
+    }).slice(0, limit);
+  }
+
   function memoryRuleContext(history, dismissedRules) {
     const rules = activeMemoryRules(history, dismissedRules);
     const latest = parseMemoryDirection(history.findLast(message => message.role === 'user'));
@@ -279,5 +293,5 @@
 
   function shouldAdvanceQueue(settings, addressedParticipant) { return settings?.mode === "queue" && !addressedParticipant; }
 
-  return Object.freeze({ parseSceneUpdate, STATE_KEYS, normalizeStateSnapshot, maybeInjectRandomEvent, buildStateEvaluationPrompt, buildFactExtractionPrompt, parseFactExtractionResponse, FACT_TIERS, FACT_CATEGORIES , normalizeMemoryText, memorySource, parseMemoryDirection, activeMemoryRules, eligibleAutoFacts, cleanSceneUpdate, validSceneJournal, sceneSnapshot, sceneContext, recentFactMessages, buildPersonalContext, buildGroupContext, shouldAdvanceQueue});
+  return Object.freeze({ parseSceneUpdate, STATE_KEYS, normalizeStateSnapshot, maybeInjectRandomEvent, buildStateEvaluationPrompt, buildFactExtractionPrompt, parseFactExtractionResponse, FACT_TIERS, FACT_CATEGORIES , normalizeMemoryText, memorySource, parseMemoryDirection, activeMemoryRules, eligibleAutoFacts, capAutoFacts, cleanSceneUpdate, validSceneJournal, sceneSnapshot, sceneContext, recentFactMessages, buildPersonalContext, buildGroupContext, shouldAdvanceQueue});
 });
