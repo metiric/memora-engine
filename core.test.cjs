@@ -21,7 +21,7 @@ test('active memory keeps its place when old variants fill the store', () => {
   const capped = e.capAutoFacts(history, stored);
   a.equal(capped.length, 30);
   a.equal(stored.length, 31);
-  a.deepEqual(capped.slice(0, 2), [canon, current]);
+  a.deepEqual(capped, [...inactive.slice(1), canon, current]);
 
   const reloaded = JSON.parse(JSON.stringify(capped));
   a.deepEqual(e.eligibleAutoFacts(history, reloaded), [canon, current]);
