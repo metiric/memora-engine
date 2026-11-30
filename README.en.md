@@ -19,7 +19,7 @@ From the extracted archive:
 
 ```sh
 node examples/first-scene.cjs
-node --test core.test.cjs
+node --test
 ```
 
 ```js
@@ -31,5 +31,7 @@ console.log(context);
 ```
 
 The result is context text, not a character reply. Your application sends it to a model. Node.js also supports `import { buildPersonalContext } from './roleplay-engine.js'`. In a browser, load `roleplay-engine.js` before your adapter and call `window.MemoraRoleplayEngine.buildPersonalContext(...)`.
+
+For personal chats, the engine remembers confirmed object locations and holders across scene changes. The [integration guide](docs/INTEGRATION.en.md#object-memory) shows how to store the evidence-linked journal.
 
 The core selects memory, replays scene updates, builds individual and group context, and prepares and parses analysis requests. The application owns the UI, persistence, access checks, provider routing, and streaming. Group context does not automatically share personal-chat memories or isolate secrets per character. Prompt templates and built-in player-rule triggers are currently in Russian; an English README does not change runtime language behavior.

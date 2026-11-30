@@ -23,13 +23,21 @@
 | `cleanSceneUpdate(raw)` / `validSceneJournal(history, journal)` | Sanitized scene delta / valid entries in source-turn order. |
 | `sceneSnapshot(history, journal)` / `sceneContext(history, journal)` | `{ place, present, threads, details }` / scene text for a model request. A location change clears the previous cast and details before applying the new values. An empty `details` array also clears details at the same location. The snapshot returns up to five unfinished threads. |
 
+## Object memory
+
+- `scene.objects` holds up to five changes per extraction. Each change has a stable `id` (1–48 lowercase ASCII letters, digits or hyphens, starting with a letter or digit), `name`, and exactly one of `place`, `owner`, or `unknown: true`. `detail` refines `place`. `source` indexes the numbered extraction exchange from zero. `evidence` is a verbatim excerpt from one of the final two messages.
+- `updateSceneJournal(history, journal, update, messages)` returns a journal with verified changes. Supply the same messages sent to `buildFactExtractionPrompt` and the current active history. General scene changes depend on the full exchange. Each object change depends on the single message that proves it. The engine rejects delayed results if an exchange message has been replaced or removed.
+- `objectSnapshot(history, journal)` returns the latest valid record per object ID with its `evidence` and `sourceId` fingerprint. Pass the snapshot as `previousObjects` so the extractor can reuse IDs. The prompt receives up to 30 position records with evidence and source metadata omitted.
+- `buildPersonalContext` includes up to six relevant objects based on the latest player turn, location, or present holders. An explicit trip can bring destination objects into context immediately. The engine suppresses auto facts whose position `slot` is superseded by an active object record. Optional `slot` values survive fact parsing when they follow the same format as object IDs. Pinned facts retain their existing behavior.
+- Travel, name matching and rejection of hypothetical or reported evidence use Russian-oriented heuristics. Evidence checks verify the excerpt and its source and can miss semantic errors in the model’s interpretation.
+
 ## Group turns
 
 `buildGroupContext({settings, mode, label, addressed, queueParticipant, selectedParticipant, personaContext})` returns group response instructions. Modes: `ensemble`, `selected`, `queue`, `cross`. `label` is a display string; participant objects contain `name`. The adapter resolves `addressed`. Direct addressing overrides the normal speaker for the current turn. `shouldAdvanceQueue(settings, addressedParticipant)` is true only in queue mode without a direct address. Apply that decision after successful generation.
 
 ## Background analysis
 
-- `buildFactExtractionPrompt({characterName, userName, messages, includeScene, previousScene})` prepares a model request; `includeScene` requests optional scene updates. `parseFactExtractionResponse(payload)` returns up to five normalized facts; `parseSceneUpdate(payload)` returns a scene delta or `{}`. Both accept a string, `choices[0].message.content`, or `content[].text`. The adapter supplies source fingerprints, not the model.
+- `buildFactExtractionPrompt({characterName, userName, messages, includeScene, previousScene, previousObjects})` prepares a model request; `includeScene` requests optional scene updates. `parseFactExtractionResponse(payload)` returns up to five normalized facts; `parseSceneUpdate(payload, messages)` returns a scene delta or `{}`. Both accept a string, `choices[0].message.content`, or `content[].text`. `messages` enables object evidence checks. With a single argument, the parser only normalizes object candidates.
 - `buildStateEvaluationPrompt({characterName, previous, messages})` asks for numeric state changes. `normalizeStateSnapshot(object)` rounds and bounds supported values to 0–100. `STATE_KEYS` lists supported state fields; `FACT_TIERS` and `FACT_CATEGORIES` list accepted fact metadata.
 - `maybeInjectRandomEvent(prompt, {event, randomInt})` optionally appends a story event. Inject `randomInt` for deterministic tests.
 

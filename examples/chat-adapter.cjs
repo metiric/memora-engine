@@ -21,13 +21,14 @@ async function analyzeCompletedTurn(analyze) {
   const prompt = engine.buildFactExtractionPrompt({
     characterName: 'Мира', messages, includeScene: true,
     previousScene: engine.sceneSnapshot(branch.history, branch.sceneJournal),
+    previousObjects: engine.objectSnapshot(branch.history, branch.sceneJournal),
   });
   const raw = await analyze(prompt);
   if (branch.revision !== revision) return false;
   const extracted = engine.parseFactExtractionResponse(raw).map(fact => ({ ...fact, sources }));
   branch.autoFacts = engine.capAutoFacts(branch.history, [...branch.autoFacts, ...extracted], branch.memoryDismissals.facts);
-  const update = engine.parseSceneUpdate(raw);
-  if (Object.keys(update).length) branch.sceneJournal.push({ sources, update });
+  const update = engine.parseSceneUpdate(raw, messages);
+  branch.sceneJournal = engine.updateSceneJournal(branch.history, branch.sceneJournal, update, messages);
   return true;
 }
 
@@ -42,11 +43,15 @@ async function main() {
   await analyzeCompletedTurn(async prompt => {
     assert.match(prompt, /Мира вошла в маяк/);
     return JSON.stringify({
-      facts: [{ content: 'Ключ на столе', tier: 'canon', category: 'world', confidence: 1 }],
-      scene: { place: 'Маяк', present: ['Мира'] },
+      facts: [],
+      scene: {
+        place: 'Маяк', present: ['Мира'],
+        objects: [{ id: 'key', name: 'Ключ', place: 'Маяк', detail: 'на столе',
+          source: 1, evidence: 'Мира вошла в маяк и положила ключ на стол.' }],
+      },
     });
   });
-  assert.match(engine.buildPersonalContext(branch), /Ключ на столе/);
+  assert.match(engine.buildPersonalContext(branch), /Ключ — на столе, Маяк/);
   assert.match(engine.buildPersonalContext(branch), /Место: Маяк/);
 
   let finish;
@@ -55,7 +60,7 @@ async function main() {
   finish(JSON.stringify({ scene: { place: 'Старый маяк' } }));
   assert.equal(await pending, false, 'ignore stale analysis after a swipe');
   const afterSwipe = engine.buildPersonalContext(branch);
-  assert.doesNotMatch(afterSwipe, /Ключ на столе|Маяк/);
+  assert.doesNotMatch(afterSwipe, /Ключ|Маяк/);
   assert.match(afterSwipe, /третьего лица/);
   console.log('PASS: context → mock reply → scene analysis → swipe → stale analysis rejected');
 }
