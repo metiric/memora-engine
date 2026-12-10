@@ -1,5 +1,7 @@
 # Memora Engine API
 
+For variant-aware memory, set `anchor` to `memorySource(reply)` and `lineage` to `memoryLineage(history).get(anchor)` on a derived fact or scene event; keep its `sources`. Legacy integrators can still use source-only records. The relationship analysis additionally returns `warmth` (0–100) and an optional short `relationship` label. UI and account synchronization belong in the host app.
+
 [Русская версия](API.md) · [Integration](INTEGRATION.en.md)
 
 ## Data contract

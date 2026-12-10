@@ -63,7 +63,7 @@ test('scene extraction numbers the same six messages that the parser accepts', (
   assert.doesNotMatch(prompt, /Секретная цитата|internal-id|строка [01]\b/);
   assert.match(prompt, /\[0\] Персонаж: строка 2\n/);
   assert.match(prompt, /\[5\] Персонаж: строка 7$/);
-  assert.doesNotMatch(engine.buildFactExtractionPrompt({ messages }), /scene\.objects|\[0\]/);
+  assert.doesNotMatch(engine.buildFactExtractionPrompt({ messages }), /scene\.objects/);
   assert.equal(parsed([key('строка 6', { unknown: true }, 4)], messages).objects[0].unknown, true);
 });
 
